@@ -73,9 +73,11 @@ test.describe('Kaibu · flujo principal (modo local)', () => {
   test('cuestionario → Tu plan → Hoy → agregar comida', async ({ page }, info) => {
     await completarInicio(page, info)
 
-    // Tu plan: valores calculados con los datos ingresados (mujer, 31 años, 165 cm, 70,5 kg, ligero, −0,5 kg/sem)
+    // Tu plan: mujer, 31 años, 165 cm, 70,5 kg, ligero, −0,5 kg/sem pedidos. Gasta 1.953 kcal: −550 sería un 28 %,
+    // así que el déficit se limita al 25 % (−488 kcal ≈ 0,44 kg/sem) y se explica por qué.
     await expect(page.getByRole('heading', { name: 'Tu plan' })).toBeVisible()
-    await expect(page.getByText('Restamos 550 kcal al día')).toBeVisible()
+    await expect(page.getByText(/Restamos 488 kcal al día para bajar 0,44 kg por semana/)).toBeVisible()
+    await expect(page.getByText(/Es el máximo recomendado/)).toBeVisible()
     await sinScrollHorizontal(page)
     await revisarAccesibilidad(page, 'Tu plan')
     await captura(page, info, '03-tu-plan')

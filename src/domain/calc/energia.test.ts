@@ -5,6 +5,7 @@ import {
   calcularEdad,
   factorActividad,
   kcalObjetivo,
+  deficitAplicado,
   mantenimiento,
   metabolismoBasal,
   rangoAceptable,
@@ -70,6 +71,15 @@ describe('mantenimiento y objetivo', () => {
   it('kcal objetivo = mantenimiento ± ajuste', () => {
     expect(kcalObjetivo(2895, 'perder', 0.5)).toBe(2345)
     expect(kcalObjetivo(2500, 'ganar', 0.2)).toBe(2720)
+  })
+  it('el déficit nunca pasa del 25 % del mantenimiento (como recomiendan los nutricionistas)', () => {
+    // 1.644 kcal de gasto y 0,75 kg/semana pedirían −825 kcal (50 %): se limita a −411 (25 %).
+    expect(kcalObjetivo(1644, 'perder', 0.75)).toBe(1233)
+    expect(deficitAplicado(1644, 'perder', 0.75)).toEqual({ ajuste: -411, kgSemana: 0.37, limitado: true })
+    // Con un gasto alto el déficit pedido (19 %) se respeta tal cual.
+    expect(deficitAplicado(2895, 'perder', 0.5)).toEqual({ ajuste: -550, kgSemana: 0.5, limitado: false })
+    // Subir de peso no se limita.
+    expect(deficitAplicado(1644, 'ganar', 0.3)).toEqual({ ajuste: 330, kgSemana: 0.3, limitado: false })
   })
   it('rango aceptable ±10 %', () => {
     expect(rangoAceptable(2350)).toEqual({ min: 2115, max: 2585 })

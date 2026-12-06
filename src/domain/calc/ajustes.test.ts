@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { avisosSeguridad, metaAlcanzada, planTransicion, sugerenciaSemanal } from './ajustes'
+import { avisosSeguridad, debeSugerirDescanso, metaAlcanzada, planTransicion, sugerenciaSemanal } from './ajustes'
 
 describe('sugerenciaSemanal (déficit)', () => {
   it('baja menos de la mitad de lo planeado 2 semanas → −150 kcal', () => {
@@ -46,6 +46,18 @@ describe('avisosSeguridad', () => {
   })
   it('ritmo sobre 1 % del peso por semana', () => {
     expect(avisosSeguridad({ sexo: 'mujer', kcalObjetivo: 1500, ritmoKgSemana: 0.75, pesoKg: 60 })).toContain('ritmo_alto')
+  })
+})
+
+describe('descanso de dieta (12 semanas en déficit)', () => {
+  it('se sugiere desde la semana 12 de una fase para bajar', () => {
+    expect(debeSugerirDescanso('perder', '2026-09-01', '2026-11-23')).toBe(false) // 83 días
+    expect(debeSugerirDescanso('perder', '2026-09-01', '2026-11-24')).toBe(true) // 84 días = 12 semanas
+  })
+  it('no aplica al mantener o subir, ni sin fecha de inicio', () => {
+    expect(debeSugerirDescanso('ganar', '2026-01-01', '2026-11-24')).toBe(false)
+    expect(debeSugerirDescanso('mantener', '2026-01-01', '2026-11-24')).toBe(false)
+    expect(debeSugerirDescanso('perder', null, '2026-11-24')).toBe(false)
   })
 })
 

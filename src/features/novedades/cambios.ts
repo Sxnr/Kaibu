@@ -11,6 +11,15 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '0.5.2-beta',
+    fecha: '2026-12-06',
+    titulo: 'Plan más sostenible',
+    cambios: [
+      'Tu déficit nunca pasa del 25 % de lo que gastas: si elegiste bajar rápido y gastas poco, Kaibu lo limita y te explica por qué en Mi plan.',
+      'Después de 12 semanas bajando de peso, Kaibu te sugiere 1 a 2 semanas comiendo a tu mantenimiento para recuperar energía.',
+    ],
+  },
+  {
     version: '0.5.1-beta',
     fecha: '2026-11-21',
     titulo: 'Arreglo de recordatorios',

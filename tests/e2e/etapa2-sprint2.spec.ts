@@ -15,11 +15,11 @@ async function cargarComidas(page: Page) {
     })
     const tx = db.transaction('registros', 'readwrite')
     const tabla = tx.objectStore('registros')
-    // Meta del perfil de prueba: 1.403 kcal (rango 1.263–1.543) y 141 g de proteína (90 % = 127 g).
+    // Meta del perfil de prueba: 1.465 kcal (déficit limitado al 25 %; rango 1.319–1.612) y 141 g de proteína (90 % = 127 g).
     const dias: [string, number, number][] = [
       ['2026-11-02', 1400, 140], // kcal y proteína cumplidas
-      ['2026-11-03', 1800, 130], // solo proteína
-      ['2026-11-04', 1300, 90], // solo kcal
+      ['2026-11-03', 1750, 130], // solo proteína
+      ['2026-11-04', 1350, 90], // solo kcal
     ]
     const ahora = new Date().toISOString()
     for (const [fecha, kcal, proteina] of dias) {
@@ -170,7 +170,7 @@ test.describe('Kaibu · Etapa 2 · Sprint 2 (modo local)', () => {
     await expect(page.getByRole('heading', { name: 'Tu semana está en blanco' })).toBeVisible()
     await expect(page.getByRole('button', { name: /Compartir mi semana/ })).toHaveCount(0)
 
-    // Una comida hoy con kcal en rango (1.263–1.543) y proteína cumplida.
+    // Una comida hoy con kcal en rango (1.319–1.612) y proteína cumplida.
     await page.goto('/agregar')
     await page.getByRole('button', { name: 'Agregar rápido' }).click()
     await page.getByLabel('Kcal').fill('1400')
@@ -238,11 +238,11 @@ test.describe('Kaibu · Etapa 2 · Sprint 2 (modo local)', () => {
     await expect(page.getByText(/Kaibu se actualizó/)).toHaveCount(0)
 
     await page.goto('/ajustes')
-    const enlace = page.getByRole('link', { name: /Novedades.*Versión 0\.5\.1 · beta/ })
+    const enlace = page.getByRole('link', { name: /Novedades.*Versión 0\.5\.2 · beta/ })
     await expect(enlace).toBeVisible()
     await enlace.click()
     await expect(page).toHaveURL(/\/novedades$/)
-    await expect(page.getByText('Estás usando Kaibu 0.5.1 · beta')).toBeVisible()
+    await expect(page.getByText('Estás usando Kaibu 0.5.2 · beta')).toBeVisible()
     await expect(page.getByRole('heading', { name: /0\.2\.1 · beta · Catálogo ampliado/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'En camino' })).toBeVisible()
     await sinScrollHorizontal(page)
@@ -252,7 +252,7 @@ test.describe('Kaibu · Etapa 2 · Sprint 2 (modo local)', () => {
     // Simula que venía de la versión anterior: al abrir aparece el aviso una sola vez.
     await page.evaluate(() => localStorage.setItem('kaibu:version-vista', '0.1.0'))
     await page.goto('/')
-    const aviso = page.getByRole('listitem').filter({ hasText: 'Kaibu se actualizó a la versión 0.5.1 · beta' })
+    const aviso = page.getByRole('listitem').filter({ hasText: 'Kaibu se actualizó a la versión 0.5.2 · beta' })
     await expect(aviso).toBeVisible()
     await captura(page, info, '43-aviso-novedades', true)
     await aviso.getByRole('button', { name: 'Ver novedades' }).click()

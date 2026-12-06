@@ -3,10 +3,9 @@ import { formatoNumero } from '../format/formato'
 import { avisosSeguridad, type AvisoSeguridad } from './ajustes'
 import {
   aguaRecomendadaMl,
-  ajusteCalorico,
+  deficitAplicado,
   calcularEdad,
   factorActividad,
-  kcalObjetivo,
   mantenimiento,
   metabolismoBasal,
   rangoAceptable,
@@ -63,9 +62,10 @@ export function calcularPlan(p: PerfilParaPlan, hoy: Date = new Date()): PlanCal
   const basal = metabolismoBasal({ sexo: p.sexo, pesoKg: p.pesoKg, estaturaCm: p.estaturaCm, edad })
   const fa = factorActividad(p.actividad, p.diasEntrenamiento)
   const mant = mantenimiento(basal, fa.factor)
-  const kgSemana = velocidadKgSemana(p.objetivo, p.velocidad)
-  const ajuste = ajusteCalorico(p.objetivo, kgSemana)
-  const kcalCalculada = kcalObjetivo(mant, p.objetivo, kgSemana)
+  // El déficit nunca pasa del 25 % del gasto: si se limita, la velocidad real es algo más lenta.
+  const aplicado = deficitAplicado(mant, p.objetivo, velocidadKgSemana(p.objetivo, p.velocidad))
+  const { ajuste, kgSemana } = aplicado
+  const kcalCalculada = mant + ajuste
   const ajusteSemanal = p.kcalManual ? 0 : Math.round(p.ajusteKcal ?? 0)
   const kcal = p.kcalManual && p.kcalManual > 0 ? Math.round(p.kcalManual) : kcalCalculada + ajusteSemanal
   const rango = rangoAceptable(kcal)
@@ -79,7 +79,9 @@ export function calcularPlan(p: PerfilParaPlan, hoy: Date = new Date()): PlanCal
       ? 'Como tu objetivo es mantener, la meta es igual a tu mantenimiento.'
       : `${p.objetivo === 'perder' ? 'Restamos' : 'Sumamos'} ${n(Math.abs(ajuste))} kcal al día para ${
           p.objetivo === 'perder' ? 'bajar' : 'subir'
-        } ${n(kgSemana, 2).replace(/,?0+$/, '')} kg por semana (1 kg ≈ 7.700 kcal).`
+        } ${n(kgSemana, 2).replace(/,?0+$/, '')} kg por semana (1 kg ≈ 7.700 kcal).${
+          aplicado.limitado ? ' Es el máximo recomendado: un déficit de más del 25 % de lo que gastas cuesta músculo y energía, y se hace difícil de sostener.' : ''
+        }`
 
   return {
     edad,

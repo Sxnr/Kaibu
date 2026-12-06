@@ -1,4 +1,5 @@
 // Ajuste semanal, límites de seguridad y transición de fases (sección 7).
+import { diferenciaDias } from '../format/formato'
 import type { Objetivo, Sexo } from './types'
 
 export interface EntradaSugerencia {
@@ -61,6 +62,14 @@ export function avisosSeguridad(e: {
   if (e.kcalObjetivo < KCAL_MINIMAS[e.sexo]) avisos.push('kcal_bajo_minimo')
   if (e.pesoKg > 0 && (e.ritmoKgSemana / e.pesoKg) * 100 > 1) avisos.push('ritmo_alto')
   return avisos
+}
+
+/** Semanas seguidas en déficit tras las que conviene un descanso de 1–2 semanas comiendo a mantenimiento. */
+export const SEMANAS_ANTES_DE_DESCANSO = 12
+
+/** ¿Sugerir un descanso de dieta? Solo en fases para bajar, desde la semana 12. */
+export function debeSugerirDescanso(objetivo: Objetivo, faseInicio: string | null, hoy: string): boolean {
+  return objetivo === 'perder' && faseInicio !== null && diferenciaDias(faseInicio, hoy) >= SEMANAS_ANTES_DE_DESCANSO * 7
 }
 
 /** ¿Se llegó a la meta de la fase según el peso promedio? */

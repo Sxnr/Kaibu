@@ -25,6 +25,7 @@ import { AvisoLegal } from './AvisoLegal'
 import { CalendarioMes } from './CalendarioMes'
 import { Tutorial } from './Tutorial'
 import { tutorialVisto } from './tutorialEstado'
+import { AvisoDescanso } from './AvisoDescanso'
 import { AvisoSeguridad } from './AvisoSeguridad'
 import { EditarRegistro } from './EditarRegistro'
 import { NotaDia } from './NotaDia'
@@ -164,6 +165,7 @@ export default function Hoy() {
       {fecha === hoy && !verTutorial && <AvisoDescargaApp hoy={hoy} />}
       {verTutorial && <Tutorial alCerrar={cerrarTutorial} />}
       <AvisoSeguridad userId={userId} perfil={perfil} avisos={avisos} eventos={eventos} hoy={hoy} />
+      {fecha === hoy && <AvisoDescanso userId={userId} perfil={perfil} eventos={eventos} hoy={hoy} mantenimiento={plan.mantenimiento} />}
       {fecha === hoy && (
         <TarjetaAjusteSemanal userId={userId} perfil={perfil} pesos={pesos} eventos={eventos} pesoKg={pesoKg} kcalActual={plan.kcal} hoy={hoy} />
       )}

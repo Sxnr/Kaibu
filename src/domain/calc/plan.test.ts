@@ -35,6 +35,16 @@ describe('calcularPlan', () => {
     expect(calcularPlan({ ...base, kcalManual: 2200 }, hoy).kcal).toBe(2200)
   })
 
+  it('limita el déficit al 25 % del gasto y lo explica', () => {
+    // Mujer de 30 años, 65 kg, 165 cm, sentada y sin gym, que pide bajar rápido (0,75 kg/semana).
+    const p = calcularPlan({ ...base, sexo: 'mujer', pesoKg: 65, estaturaCm: 165, diasEntrenamiento: 0, velocidad: 'rapida' }, hoy)
+    expect(p.mantenimiento).toBe(1644)
+    expect(p.kcal).toBe(1233)
+    expect(p.ajuste).toBe(-411)
+    expect(p.kgSemana).toBe(0.37)
+    expect(p.explicaciones.kcal).toContain('25 %')
+  })
+
   it('suma los ajustes semanales aceptados y lo explica', () => {
     const p = calcularPlan({ ...base, ajusteKcal: -150 }, hoy)
     expect(p.kcal).toBe(2195)

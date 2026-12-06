@@ -107,8 +107,22 @@ export function ajusteCalorico(objetivo: Objetivo, kgSemana: number): number {
   return objetivo === 'perder' ? -ajuste : ajuste
 }
 
+/** Déficit máximo: 25 % del mantenimiento. Más que eso cuesta músculo y energía, y se abandona. */
+export const DEFICIT_MAX_PCT = 0.25
+
+/**
+ * Ajuste que de verdad se aplica: el de la velocidad elegida, pero un déficit nunca supera el 25 %
+ * del mantenimiento (en personas que gastan poco, 0,5–0,75 kg/semana sería demasiado).
+ */
+export function deficitAplicado(kcalMantenimiento: number, objetivo: Objetivo, kgSemana: number): { ajuste: number; kgSemana: number; limitado: boolean } {
+  const pedido = ajusteCalorico(objetivo, kgSemana)
+  const maximo = -Math.round(kcalMantenimiento * DEFICIT_MAX_PCT)
+  if (objetivo !== 'perder' || pedido >= maximo) return { ajuste: pedido, kgSemana, limitado: false }
+  return { ajuste: maximo, kgSemana: Math.round(((-maximo * 7) / KCAL_POR_KG) * 100) / 100, limitado: true }
+}
+
 export function kcalObjetivo(kcalMantenimiento: number, objetivo: Objetivo, kgSemana: number): number {
-  return kcalMantenimiento + ajusteCalorico(objetivo, kgSemana)
+  return kcalMantenimiento + deficitAplicado(kcalMantenimiento, objetivo, kgSemana).ajuste
 }
 
 /** Rango aceptable del día: ±10 % de la meta. */
