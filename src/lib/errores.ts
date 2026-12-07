@@ -39,3 +39,9 @@ export function iniciarRegistroErrores(): void {
     })
   })
 }
+
+/** Reporta a Sentry un error atrapado por la pantalla de error (si Sentry está activo). */
+export function reportarError(error: unknown): void {
+  if (!import.meta.env.VITE_SENTRY_DSN?.trim() || import.meta.env.DEV) return
+  void import('@sentry/browser').then((Sentry) => Sentry.captureException(error))
+}

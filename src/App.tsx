@@ -18,6 +18,7 @@ import Bienvenida from './features/bienvenida/Bienvenida'
 import Landing from './features/landing/Landing'
 import { esApp } from './app/plataforma'
 import { useSesion } from './app/useSesion'
+import { ErrorRuta } from './components/ErrorRuta'
 
 // Quien vuelve a la app casi siempre abre "Hoy": se descarga en paralelo desde el inicio.
 const importarHoy = () => import('./features/hoy/Hoy')
@@ -78,6 +79,7 @@ const queryClient = new QueryClient({
 const router = createBrowserRouter([
   {
     element: <LayoutSimple />,
+    errorElement: <ErrorRuta />,
     children: [
       { path: '/bienvenida', element: <Bienvenida /> },
       {
@@ -137,6 +139,7 @@ const router = createBrowserRouter([
   },
   {
     element: <RaizApp />,
+    errorElement: <ErrorRuta />,
     children: [
       { index: true, path: '/', element: <Hoy /> },
       { path: '/agregar', element: <Agregar /> },

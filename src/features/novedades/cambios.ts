@@ -11,6 +11,15 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '0.5.3-beta',
+    fecha: '2026-12-07',
+    titulo: 'Actualizaciones sin errores',
+    cambios: [
+      'Arreglado: si Kaibu se actualizaba con la página abierta, al cambiar de pantalla podía aparecer un error en inglés. Ahora se recarga sola y sigue donde estabas.',
+      'Si algo falla, Kaibu lo explica en simple y te ofrece recargar o volver a Hoy; tus datos siempre quedan a salvo.',
+    ],
+  },
+  {
     version: '0.5.2-beta',
     fecha: '2026-12-06',
     titulo: 'Plan más sostenible',

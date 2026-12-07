@@ -8,21 +8,15 @@ import './styles/index.css'
 import { iniciarTema } from './app/tema'
 import { iniciarRegistroErrores } from './lib/errores'
 import App from './App'
+import { recargarPorVersionNueva } from './lib/recarga'
 
 iniciarTema()
 iniciarRegistroErrores()
 
 // Tras una actualización, una pestaña que quedó abierta puede pedir partes de la versión anterior que ya
-// no existen: se recarga una vez (y no más, para no quedar en un ciclo) y abre la versión nueva.
+// no existen: se recarga sola (como máximo una vez cada 10 segundos, para no quedar en un ciclo).
 window.addEventListener('vite:preloadError', (e) => {
-  try {
-    if (sessionStorage.getItem('kaibu:recarga-version') === '1') return
-    sessionStorage.setItem('kaibu:recarga-version', '1')
-  } catch {
-    return
-  }
-  e.preventDefault()
-  window.location.reload()
+  if (recargarPorVersionNueva()) e.preventDefault()
 })
 
 createRoot(document.getElementById('root')!).render(
