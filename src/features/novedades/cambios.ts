@@ -11,6 +11,15 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '0.5.5-beta',
+    fecha: '2026-12-07',
+    titulo: 'Alcohol por volumen',
+    cambios: [
+      'Nuevo botón Alcohol en Agregar: elige cerveza, vino, piscola, pisco sour, terremoto y más, y cuántas; o escribe los ml y los grados de tu bebida.',
+      'Kaibu calcula las kcal del alcohol (7 por gramo) y el azúcar de la bebida, y te muestra cuántas vienen del alcohol.',
+    ],
+  },
+  {
     version: '0.5.4-beta',
     fecha: '2026-12-07',
     titulo: 'Corrige productos',

@@ -1,4 +1,4 @@
-import { ArrowLeft, BookPlus, Copy, HeartHandshake, History, ScanBarcode, Search, Star, Zap } from 'lucide-react'
+import { ArrowLeft, BookPlus, Copy, HeartHandshake, History, ScanBarcode, Search, Star, Wine, Zap } from 'lucide-react'
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -20,6 +20,7 @@ import type { Alimento } from '@/domain/alimentos/tipos'
 import { fechaLarga, formatoNumero, hoyISO, sumarDias } from '@/domain/format/formato'
 import { fechaElegida } from '@/domain/plan/calendario'
 import { cn, vibrar } from '@/lib/utils'
+import { AgregarAlcohol, type BebidaAnotada } from './AgregarAlcohol'
 import { AgregarRapido } from './AgregarRapido'
 import { CopiarAyer } from './CopiarAyer'
 import { Escaner } from './Escaner'
@@ -43,6 +44,7 @@ export default function Agregar() {
   const [consulta, setConsulta] = useState(params.get('q') ?? '')
   const [ficha, setFicha] = useState<{ alimento: Alimento | null; abierta: boolean }>({ alimento: null, abierta: false })
   const [rapido, setRapido] = useState(false)
+  const [alcohol, setAlcohol] = useState(false)
   const [copiar, setCopiar] = useState(false)
   const [escaner, setEscaner] = useState(false)
   const [buscandoCodigo, setBuscandoCodigo] = useState(false)
@@ -162,6 +164,13 @@ export default function Agregar() {
     avisarAgregado([r], `${formatoNumero(r.kcal)} kcal ${destino(true)}`)
   }
 
+  const guardarBebida = async (b: BebidaAnotada) => {
+    const r = { ...registroRapido(userId, fecha, comida.id, b.kcal, 0, b.nombre), carbos: b.carbos, unidad: b.unidad }
+    await guardar('registros', r)
+    setAlcohol(false)
+    avisarAgregado([r], `${b.nombre} ${destino()} · ${formatoNumero(b.kcal)} kcal`)
+  }
+
   const abrir = (a: Alimento) => setFicha({ alimento: a, abierta: true })
   const cambiarComida = (id: string) => {
     const p = new URLSearchParams(params)
@@ -216,10 +225,11 @@ export default function Agregar() {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {[
           { texto: 'Escanear', icono: ScanBarcode, accion: () => setEscaner(true) },
           { texto: 'Agregar rápido', icono: Zap, accion: () => setRapido(true) },
+          { texto: 'Alcohol', icono: Wine, accion: () => setAlcohol(true) },
           { texto: 'Copiar de ayer', icono: Copy, accion: () => setCopiar(true) },
           { texto: 'Crear alimento', icono: BookPlus, accion: () => navegar('/mis-alimentos/nuevo?volver=agregar') },
         ].map(({ texto, icono: Icono, accion }) => (
@@ -340,6 +350,7 @@ export default function Agregar() {
         alAgregar={(a, m, c) => void agregarDesdeFicha(a, m, c)}
       />
       <Escaner abierta={escaner} alCambiar={setEscaner} alLeer={alLeerCodigo} buscando={buscandoCodigo} />
+      <AgregarAlcohol abierta={alcohol} alCambiar={setAlcohol} nombreComida={comida.nombre} alGuardar={(b) => void guardarBebida(b)} />
       <AgregarRapido abierta={rapido} alCambiar={setRapido} nombreComida={comida.nombre} alGuardar={(k, p, n) => void guardarRapido(k, p, n)} />
       <CopiarAyer abierta={copiar} alCambiar={setCopiar} registrosAyer={registrosAyer} comidas={comidas} comidaDestino={comida} alCopiar={(l, d) => void copiarDeAyer(l, d)} />
     </div>

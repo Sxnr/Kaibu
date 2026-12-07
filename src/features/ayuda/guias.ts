@@ -25,6 +25,7 @@ export const GUIAS = {
       'Toca el alimento, elige gramos o porciones y toca Agregar.',
       'Escanear: apunta la cámara al código de barras del envase.',
       'Agregar rápido: si solo sabes las kcal (por ejemplo, de un restaurante).',
+      'Alcohol: elige la bebida y cuántas (o escribe ml y grados). El alcohol tiene 7 kcal por gramo y no cuenta como macro.',
       'Recientes y Favoritos (la estrella) te ahorran buscar lo de siempre.',
     ],
     consejo: 'Si estás en un día futuro, lo que agregues queda planificado.',
