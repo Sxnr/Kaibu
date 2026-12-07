@@ -2,6 +2,7 @@
 // en el catálogo de Kaibu, la comunidad y Open Food Facts (licencia ODbL).
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { elegirPorCodigo, mismoCodigo } from '@/domain/alimentos/comunidad'
 import { productoDesdeOff, type ProductoOffCrudo } from '@/domain/alimentos/off'
 import type { Alimento } from '@/domain/alimentos/tipos'
 import { db, type Aporte, type Externo } from './db'
@@ -114,14 +115,13 @@ export async function buscarPorCodigo(
   codigo: string,
   productos: Alimento[],
   traerOff: (codigo: string) => Promise<ProductoOffCrudo | null> = traerDeOff,
+  userId = '',
 ): Promise<{ alimento: Alimento; origen: OrigenCodigo } | null> {
-  const delCatalogo = productos.find((p) => p.codigo === codigo)
-  if (delCatalogo) return { alimento: delCatalogo, origen: 'catalogo' }
-
-  const deLaComunidad = (await alimentosComunidad())
-    .filter((a) => a.codigo === codigo)
-    .sort((x, y) => Number(y.comunidad?.estado === 'verificado') - Number(x.comunidad?.estado === 'verificado') || (y.comunidad?.confirmaciones ?? 0) - (x.comunidad?.confirmaciones ?? 0))[0]
-  if (deLaComunidad) return { alimento: deLaComunidad, origen: 'comunidad' }
+  // 12 o 13 dígitos son el mismo producto. Mi corrección o una verificada reemplaza al catálogo.
+  const delCatalogo = productos.find((p) => p.codigo && mismoCodigo(p.codigo, codigo)) ?? null
+  const deLaComunidad = (await alimentosComunidad()).filter((a) => a.codigo && mismoCodigo(a.codigo, codigo))
+  const elegido = elegirPorCodigo(delCatalogo, deLaComunidad, userId)
+  if (elegido) return { alimento: elegido, origen: elegido.comunidad ? 'comunidad' : 'catalogo' }
 
   const guardado = await db.externos.get(`off:${codigo}`)
   if (guardado) return { alimento: alimentoDesdeExterno(guardado), origen: 'off' }

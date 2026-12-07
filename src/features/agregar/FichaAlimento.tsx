@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Boton } from '@/components/ui/button'
 import { Campo, Entrada } from '@/components/ui/campo'
 import { Hoja } from '@/components/ui/hoja'
@@ -97,6 +98,14 @@ export function FichaAlimento({ alimento, abierta, alCambiar, nombreComida, esFa
 
         {alimento.comunidad && <VerificacionComunidad comunidad={alimento.comunidad} />}
         {alimento.fuente && <p className="text-xs text-texto-secundario">Fuente: {alimento.fuente}</p>}
+        {alimento.codigo && !alimento.comunidad && (
+          <Link
+            to={`/aportar?volver=agregar&corrige=1&${new URLSearchParams({ codigo: alimento.codigo, nombre: alimento.nombre, marca: alimento.marca ?? '' }).toString()}`}
+            className="self-start text-sm font-semibold text-texto-marca underline underline-offset-2"
+          >
+            ¿No coincide con tu etiqueta? Corrígelo
+          </Link>
+        )}
 
         <div className="flex gap-3">
           <Boton

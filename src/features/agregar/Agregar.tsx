@@ -101,7 +101,7 @@ export default function Agregar() {
     async (codigo: string) => {
       setBuscandoCodigo(true)
       try {
-        const r = await buscarPorCodigo(codigo, await cargarProductos().catch(() => []))
+        const r = await buscarPorCodigo(codigo, await cargarProductos().catch(() => []), undefined, userId)
         setEscaner(false)
         if (r) {
           setFicha({ alimento: r.alimento, abierta: true })
@@ -114,7 +114,7 @@ export default function Agregar() {
         setBuscandoCodigo(false)
       }
     },
-    [navegar],
+    [navegar, userId],
   )
   const alLeerCodigo = useCallback((codigo: string) => void leerCodigo(codigo), [leerCodigo])
 

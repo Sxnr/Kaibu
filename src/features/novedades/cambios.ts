@@ -11,6 +11,16 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '0.5.4-beta',
+    fecha: '2026-12-07',
+    titulo: 'Corrige productos',
+    cambios: [
+      '¿Un producto escaneado tiene datos que no coinciden con tu etiqueta? Toca "Corrígelo" en su ficha: tu corrección se usa para ti al tiro y para todos cuando 2 personas la confirmen.',
+      'Ahora puedes editar los productos que aportaste a la comunidad.',
+      'Arreglado: los códigos de barras de 12 dígitos (envases de EE. UU.) encuentran el mismo producto que los de 13.',
+    ],
+  },
+  {
     version: '0.5.3-beta',
     fecha: '2026-12-07',
     titulo: 'Actualizaciones sin errores',

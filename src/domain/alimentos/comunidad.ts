@@ -6,6 +6,32 @@ export function limpiarCodigo(texto: string): string {
   return texto.replace(/\D/g, '')
 }
 
+/** ¿Son el mismo producto? UPC-A (12 dígitos), EAN-13 y GTIN-14 solo difieren en los ceros de adelante. */
+export function mismoCodigo(a: string, b: string): boolean {
+  const sinCeros = (c: string) => c.replace(/^0+/, '')
+  return sinCeros(a) !== '' && sinCeros(a) === sinCeros(b)
+}
+
+interface Candidato {
+  comunidad?: { userId: string; estado: EstadoComunidad; confirmaciones: number }
+}
+
+/**
+ * Al escanear: mi propia corrección manda para mí; una corrección verificada de la comunidad reemplaza al
+ * catálogo para todos; sin verificar, manda el catálogo. Sin catálogo, el mejor aporte.
+ */
+export function elegirPorCodigo<T extends Candidato>(catalogo: T | null, comunidad: readonly T[], userId: string): T | null {
+  const visibles = comunidad.filter((a) => a.comunidad?.estado !== 'oculto')
+  const mio = visibles.find((a) => a.comunidad?.userId === userId)
+  if (mio) return mio
+  const orden = [...visibles].sort(
+    (x, y) => Number(y.comunidad?.estado === 'verificado') - Number(x.comunidad?.estado === 'verificado') || (y.comunidad?.confirmaciones ?? 0) - (x.comunidad?.confirmaciones ?? 0),
+  )
+  const mejor = orden[0] ?? null
+  if (mejor?.comunidad?.estado === 'verificado') return mejor
+  return catalogo ?? mejor
+}
+
 /** EAN-8, UPC-A (12), EAN-13 o GTIN-14 con su dígito verificador correcto. */
 export function codigoValido(codigo: string): boolean {
   if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(codigo)) return false

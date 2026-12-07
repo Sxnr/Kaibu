@@ -1,6 +1,7 @@
 // Estado de un aporte de la comunidad y botones para confirmar que coincide con la etiqueta o avisar un error.
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BadgeCheck, Flag, ShieldQuestion, ThumbsUp } from 'lucide-react'
+import { BadgeCheck, Flag, Pencil, ShieldQuestion, ThumbsUp } from 'lucide-react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useUsuario } from '@/app/useSesion'
 import { Boton } from '@/components/ui/button'
@@ -37,7 +38,14 @@ export function VerificacionComunidad({ comunidad }: { comunidad: NonNullable<Al
         {texto}
       </p>
       {esMio ? (
-        <p className="text-sm text-texto-secundario">Lo aportaste tú. Gracias por ayudar a completar el catálogo.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-texto-secundario">Lo aportaste tú. Gracias por ayudar a completar el catálogo.</p>
+          <Boton asChild variante="secundario" tamano="sm">
+            <Link to={`/aportar?volver=agregar&id=${comunidad.id}`}>
+              <Pencil aria-hidden /> Editar mi aporte
+            </Link>
+          </Boton>
+        </div>
       ) : (
         <>
           <p className="text-sm text-texto-secundario">¿Lo tienes a mano? Compara con la tabla nutricional del envase.</p>
